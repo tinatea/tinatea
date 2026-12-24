@@ -290,7 +290,16 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
         body: JSON.stringify(payload),
       });
 
-      if (response.status === 404 || response.status === 405 || response.status === 501) {
+      const contentType = response.headers.get('content-type') ?? '';
+      const isJson = contentType.includes('application/json');
+
+      // GitHub Pages and other static hosts have no /api/contact backend yet.
+      if (
+        response.status === 404 ||
+        response.status === 405 ||
+        response.status === 501 ||
+        (!response.ok && !isJson)
+      ) {
         preview(payload);
         return;
       }
@@ -309,6 +318,11 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
           title: form.dataset.sendError ?? '',
           body: result?.error ?? form.dataset.sendError ?? '',
         });
+        return;
+      }
+
+      if (!result) {
+        preview(payload);
         return;
       }
 

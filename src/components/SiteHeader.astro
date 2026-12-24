@@ -1,5 +1,6 @@
 ---
 import type { SiteCopy } from '../i18n/types';
+import { withBase } from '../lib/paths';
 
 interface Props {
   copy: SiteCopy;
@@ -7,23 +8,26 @@ interface Props {
 
 const { copy } = Astro.props;
 const isJa = copy.locale === 'ja';
+const homePath = withBase(copy.path);
+const zhPath = withBase('/');
+const jaPath = withBase('/ja/');
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="wordmark" href={copy.path}>{copy.wordmark}</a>
+    <a class="wordmark" href={homePath}>{copy.wordmark}</a>
     <nav class="nav" aria-label={isJa ? 'サイト内' : '網站導覽'}>
-      <a href={`${copy.path}#services`}>{copy.nav.services}</a>
+      <a href={`${homePath}#services`}>{copy.nav.services}</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a href={`${copy.path}#process`}>{copy.nav.process}</a>
+      <a href={`${homePath}#process`}>{copy.nav.process}</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a href={`${copy.path}#about`}>{copy.nav.about}</a>
+      <a href={`${homePath}#about`}>{copy.nav.about}</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a href={`${copy.path}#contact`}>{copy.nav.contact}</a>
+      <a href={`${homePath}#contact`}>{copy.nav.contact}</a>
       <span class="nav__sep" aria-hidden="true">｜</span>
       <span class="nav__lang">
         <a
-          href="/"
+          href={zhPath}
           data-locale-link
           hreflang="zh-Hant"
           lang="zh-Hant"
@@ -31,7 +35,7 @@ const isJa = copy.locale === 'ja';
         >
         <span aria-hidden="true">{copy.nav.langSep}</span>
         <a
-          href="/ja/"
+          href={jaPath}
           data-locale-link
           hreflang="ja"
           lang="ja"

@@ -1,5 +1,6 @@
 ---
 import type { SiteCopy } from '../i18n/types';
+import { absoluteUrl, withBase } from '../lib/paths';
 import '../styles/global.css';
 
 interface Props {
@@ -10,11 +11,11 @@ interface Props {
 }
 
 const { copy, title = copy.title, description = copy.description, canonicalPath = copy.path } = Astro.props;
-const site = Astro.site ?? new URL('https://example.com');
-const canonical = new URL(canonicalPath, site).href;
-const zhUrl = new URL('/', site).href;
-const jaUrl = new URL('/ja/', site).href;
-const ogImage = new URL(copy.ogImage, site).href;
+const site = Astro.site ?? new URL(import.meta.env.PUBLIC_SITE_URL || 'https://tinatea.github.io');
+const canonical = absoluteUrl(canonicalPath, site);
+const zhUrl = absoluteUrl('/', site);
+const jaUrl = absoluteUrl('/ja/', site);
+const ogImage = absoluteUrl(copy.ogImage, site);
 const isJa = copy.locale === 'ja';
 ---
 
@@ -43,7 +44,7 @@ const isJa = copy.locale === 'ja';
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#main">{copy.skip}</a>

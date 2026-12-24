@@ -60,9 +60,9 @@ async function checkLocale(path, expected) {
   const hreflangs = await page.$$eval('link[rel="alternate"][hreflang]', (links) =>
     Object.fromEntries(links.map((link) => [link.getAttribute('hreflang'), link.getAttribute('href')])),
   );
-  assert(hreflangs['zh-Hant'] === 'https://example.com/', `${path} missing zh-Hant hreflang`);
-  assert(hreflangs.ja === 'https://example.com/ja/', `${path} missing ja hreflang`);
-  assert(hreflangs['x-default'] === 'https://example.com/', `${path} missing x-default hreflang`);
+  assert(hreflangs['zh-Hant'] === 'https://tinatea.github.io/', `${path} missing zh-Hant hreflang`);
+  assert(hreflangs.ja === 'https://tinatea.github.io/ja/', `${path} missing ja hreflang`);
+  assert(hreflangs['x-default'] === 'https://tinatea.github.io/', `${path} missing x-default hreflang`);
 
   const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content');
   const twitterCard = await page.locator('meta[name="twitter:card"]').getAttribute('content');
@@ -167,15 +167,15 @@ try {
     title: '懂產品體驗的工程夥伴，也是能直接與日本溝通的數位工作室。',
     description:
       '我們結合 UX 產品設計、AI 協作全端開發與商務日語對接，協助在台日商、出海日本的品牌與成長中團隊，把想法迅速變成好用的網站與專屬系統。',
-    canonical: 'https://example.com/',
-    ogImage: 'https://example.com/og-zh.png',
+    canonical: 'https://tinatea.github.io/',
+    ogImage: 'https://tinatea.github.io/og-zh.png',
     furigana: 0,
     fonts: ['Noto Serif TC', 'Noto Sans TC'],
     bannedFonts: ['Noto Serif JP', 'Noto Sans JP'],
     desktopShot: 'zh-desktop.png',
     mobileShot: 'zh-mobile.png',
     eggSnippet: '謝謝你慢慢讀到這裡',
-    previewTitle: '預覽測試模式',
+    previewTitle: '靜態預覽模式',
     replySnippet: '謝謝你來信',
   });
 
@@ -184,15 +184,15 @@ try {
     title: 'プロダクト体験を設計し、日本語でそのまま話せる開発パートナー。',
     description:
       'UX設計・AI協業によるフルスタック開発・ビジネス日本語窓口を組み合わせ、在台日系企業や日本進出を目指すブランドのWebサイト・業務システムを、少人数ならではの機動力で形にします。',
-    canonical: 'https://example.com/ja/',
-    ogImage: 'https://example.com/og-ja.png',
+    canonical: 'https://tinatea.github.io/ja/',
+    ogImage: 'https://tinatea.github.io/og-ja.png',
     furigana: 1,
     fonts: ['Noto Serif JP', 'Noto Sans JP'],
     bannedFonts: ['Noto Serif TC', 'Noto Sans TC'],
     desktopShot: 'ja-desktop.png',
     mobileShot: 'ja-mobile.png',
     eggSnippet: 'ここまで読んでくださり',
-    previewTitle: 'プレビュー確認モード',
+    previewTitle: '静的プレビューモード',
     replySnippet: 'このたびはお問い合わせいただき',
   });
 

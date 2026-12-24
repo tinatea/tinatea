@@ -45,4 +45,4 @@ npm run dev
 npm run build
 ```
 
-`npm run build` 會輸出靜態檔到 `dist/`。正式網址請以 `PUBLIC_SITE_URL` 設定。
+`npm run build` 會輸出靜態檔到 `dist/`。正式網址請以 `PUBLIC_SITE_URL` 設定；若部署在子路徑，請同時設定 `PUBLIC_BASE_PATH`（例如 GitHub Pages 預覽為 `/tinatea`）。根網域或 Cloudflare Pages 可維持預設 `/`。

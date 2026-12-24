@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { SiteCopy } from '../i18n/types';
+import { withBase, withBaseAsset } from '../lib/paths';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import ContactForm from './ContactForm.astro';
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const { copy, cases } = Astro.props;
-const caseBase = copy.locale === 'ja' ? '/ja/cases/' : '/cases/';
+const caseBase = withBase(copy.locale === 'ja' ? '/ja/cases/' : '/cases/');
 ---
 
 <SiteHeader copy={copy} />
@@ -175,7 +176,7 @@ const caseBase = copy.locale === 'ja' ? '/ja/cases/' : '/cases/';
           {cases.map((entry) => (
             <li class="case-item">
               <div>
-                {entry.data.cover && <img class="case-cover" src={entry.data.cover} alt="" />}
+                {entry.data.cover && <img class="case-cover" src={withBaseAsset(entry.data.cover)} alt="" />}
                 <p class="case-meta">
                   {copy.work.year} {entry.data.year} ／ {copy.work.role} {entry.data.role}
                 </p>

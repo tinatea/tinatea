@@ -195,9 +195,9 @@ export const zh: SiteCopy = {
       inquiry: '請選擇合作方式。',
       message: '請簡述需求。',
     },
-    previewTitle: '預覽測試模式',
+    previewTitle: '靜態預覽模式',
     previewBody:
-      '目前為預覽測試模式。表單已在本機確認，尚未寄出任何真實信件。以下是對方將收到的自動回覆預覽。',
+      '目前網站以靜態預覽公開，聯絡表單尚未接上後端。內容已在畫面上確認，尚未寄出任何真實信件。以下是對方將收到的自動回覆預覽。',
     successTitle: '已收到你的來信',
     successBody: '謝謝你。我們會在一個工作天內回覆。',
     autoReplyHeading: '自動回覆信預覽',

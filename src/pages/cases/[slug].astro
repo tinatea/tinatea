@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import { zh } from '../../i18n/zh';
+import { withBaseAsset } from '../../lib/paths';
 import '../../styles/fonts-zh.css';
 
 export async function getStaticPaths() {
@@ -24,7 +25,7 @@ const title = `${entry.data.title}｜${zh.wordmark}`;
   <main id="main" class="section wrap">
     <p class="case-meta">{zh.work.year} {entry.data.year} ／ {zh.work.role} {entry.data.role}</p>
     <h1>{entry.data.title}</h1>
-    {entry.data.cover && <img class="case-cover" src={entry.data.cover} alt="" />}
+    {entry.data.cover && <img class="case-cover" src={withBaseAsset(entry.data.cover)} alt="" />}
     <p class="lead">{entry.data.summary}</p>
     <p class="case-meta">{zh.work.tags}：{entry.data.tags.join(' · ')}</p>
     {
