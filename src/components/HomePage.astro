@@ -1,0 +1,206 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { SiteCopy } from '../i18n/types';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import ContactForm from './ContactForm.astro';
+
+interface CaseCard {
+  id: string;
+  data: CollectionEntry<'casesZh'>['data'] | CollectionEntry<'casesJa'>['data'];
+}
+
+interface Props {
+  copy: SiteCopy;
+  cases: CaseCard[];
+}
+
+const { copy, cases } = Astro.props;
+const caseBase = copy.locale === 'ja' ? '/ja/cases/' : '/cases/';
+---
+
+<SiteHeader copy={copy} />
+
+<main id="main">
+  <section class="hero wrap">
+    <p class="status">
+      <span class="status__dot" aria-hidden="true"></span>
+      <span>{copy.hero.status}</span>
+    </p>
+    <h1>
+      {copy.hero.h1Lead}<br class="h1-break" /><br class="h1-break-mobile" />
+      {
+        copy.locale === 'ja' ? (
+          <>
+            日本語でそのまま話せる<br class="h1-break-mobile" />
+            開発パートナー。
+          </>
+        ) : (
+          <>
+            也是能直接與日本溝通的<br class="h1-break-mobile" />
+            數位工作室。
+          </>
+        )
+      }
+    </h1>
+    <p class="lead">{copy.hero.subtitle}</p>
+    <div class="cta-row">
+      <a class="btn" href="#contact">{copy.hero.ctaPrimary}</a>
+      <a class="btn btn--ghost" href="#services">{copy.hero.ctaSecondary}</a>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-label="02">
+    <div class="section-head">
+      <span class="section-index">02</span>
+    </div>
+    <ol class="diff-list">
+      {
+        copy.differences.map((item) => (
+          <li class="diff-item">
+            <span class="mono">{item.index}</span>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap" id="services">
+    <div class="section-head">
+      <span class="section-index">{copy.services.index}</span>
+    </div>
+    <div class="tracks">
+      <article class="track">
+        <h2>{copy.services.track1Title}</h2>
+        {
+          copy.services.plans.map((plan) => (
+            <div class="plan">
+              <h3>{plan.name}</h3>
+              <p class="price-row">
+                <span class="price">{plan.price}</span>
+              </p>
+              <p>{plan.detail}</p>
+            </div>
+          ))
+        }
+        <p class="terms">{copy.services.terms}</p>
+      </article>
+      <article class="track">
+        <h2>{copy.services.track2Title}</h2>
+        {
+          copy.services.offers.map((offer) => (
+            <div class="offer">
+              <h3>{offer.name}</h3>
+              <p class="price-row">
+                <span class="price">{offer.price}</span>
+                <span class="duration">{offer.duration}</span>
+              </p>
+              <p>{offer.detail}</p>
+            </div>
+          ))
+        }
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="process">
+    <div class="section-head">
+      <span class="section-index">{copy.process.index}</span>
+      <h2>{copy.process.title}</h2>
+    </div>
+    <ol class="step-list">
+      {
+        copy.process.steps.map((step) => (
+          <li class="step-item">
+            <span class="mono">{step.index}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <div class="section-head">
+      <span class="section-index">{copy.faq.index}</span>
+      <h2>{copy.faq.title}</h2>
+    </div>
+    <div class="faq-list">
+      {
+        copy.faq.items.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section wrap" id="about">
+    <div class="section-head">
+      <span class="section-index">{copy.team.index}</span>
+      <h2>{copy.team.title}</h2>
+    </div>
+    <ul class="team-list">
+      {
+        copy.team.members.map((member) => (
+          <li class="team-item">
+            <span class="mono" aria-hidden="true"></span>
+            <div>
+              <p class="team-role">{member.role}</p>
+              <h3>{member.name}</h3>
+              <p>{member.bio}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    cases.length > 0 && (
+      <section class="section wrap" id="work">
+        <div class="section-head">
+          <h2>{copy.work.title}</h2>
+        </div>
+        <ul class="case-list">
+          {cases.map((entry) => (
+            <li class="case-item">
+              <div>
+                {entry.data.cover && <img class="case-cover" src={entry.data.cover} alt="" />}
+                <p class="case-meta">
+                  {copy.work.year} {entry.data.year} ／ {copy.work.role} {entry.data.role}
+                </p>
+                <h3>
+                  <a href={`${caseBase}${entry.id}/`}>{entry.data.title}</a>
+                </h3>
+                <p>{entry.data.summary}</p>
+                <p class="case-meta">
+                  {copy.work.tags}：{entry.data.tags.join(' · ')}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="section wrap" id="contact">
+    <div class="section-head">
+      <h2>{copy.contact.title}</h2>
+    </div>
+    <p class="contact-intro">{copy.contact.intro}</p>
+    <ContactForm copy={copy} />
+  </section>
+</main>
+
+<SiteFooter copy={copy} />

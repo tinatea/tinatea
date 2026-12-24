@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { zh } from '../../i18n/zh';
+import '../../styles/fonts-zh.css';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('casesZh', ({ data }) => !data.draft);
+  return cases.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const title = `${entry.data.title}｜${zh.wordmark}`;
+---
+
+<BaseLayout copy={zh} title={title} description={entry.data.summary} canonicalPath={`/cases/${entry.id}/`}>
+  <SiteHeader copy={zh} />
+  <main id="main" class="section wrap">
+    <p class="case-meta">{zh.work.year} {entry.data.year} ／ {zh.work.role} {entry.data.role}</p>
+    <h1>{entry.data.title}</h1>
+    {entry.data.cover && <img class="case-cover" src={entry.data.cover} alt="" />}
+    <p class="lead">{entry.data.summary}</p>
+    <p class="case-meta">{zh.work.tags}：{entry.data.tags.join(' · ')}</p>
+    {
+      entry.data.url && (
+        <p>
+          <a href={entry.data.url} rel="noreferrer">
+            {zh.work.visit}
+          </a>
+        </p>
+      )
+    }
+    <div class="case-body">
+      <Content />
+    </div>
+  </main>
+  <SiteFooter copy={zh} />
+</BaseLayout>

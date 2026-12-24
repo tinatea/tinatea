@@ -1,0 +1,57 @@
+---
+import type { SiteCopy } from '../i18n/types';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const isJa = copy.locale === 'ja';
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="wordmark" href={copy.path}>{copy.wordmark}</a>
+    <nav class="nav" aria-label={isJa ? 'サイト内' : '網站導覽'}>
+      <a href={`${copy.path}#services`}>{copy.nav.services}</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a href={`${copy.path}#process`}>{copy.nav.process}</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a href={`${copy.path}#about`}>{copy.nav.about}</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a href={`${copy.path}#contact`}>{copy.nav.contact}</a>
+      <span class="nav__sep" aria-hidden="true">｜</span>
+      <span class="nav__lang">
+        <a
+          href="/"
+          data-locale-link
+          hreflang="zh-Hant"
+          lang="zh-Hant"
+          aria-current={!isJa ? 'true' : undefined}>{copy.nav.langZh}</a
+        >
+        <span aria-hidden="true">{copy.nav.langSep}</span>
+        <a
+          href="/ja/"
+          data-locale-link
+          hreflang="ja"
+          lang="ja"
+          aria-current={isJa ? 'true' : undefined}>{copy.nav.langJa}</a
+        >
+      </span>
+    </nav>
+  </div>
+</header>
+<p class="vertical-tagline">{copy.verticalTagline}</p>
+
+<script>
+  const syncLocaleHashes = () => {
+    const hash = window.location.hash;
+    document.querySelectorAll<HTMLAnchorElement>('[data-locale-link]').forEach((link) => {
+      const base = link.getAttribute('href')?.split('#')[0] ?? '/';
+      link.setAttribute('href', `${base}${hash}`);
+    });
+  };
+
+  syncLocaleHashes();
+  window.addEventListener('hashchange', syncLocaleHashes);
+</script>

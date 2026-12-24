@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePage from '../components/HomePage.astro';
+import { zh } from '../i18n/zh';
+import '../styles/fonts-zh.css';
+
+const cases = (await getCollection('casesZh', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.year - a.data.year,
+);
+---
+
+<BaseLayout copy={zh}>
+  <HomePage copy={zh} cases={cases} />
+</BaseLayout>

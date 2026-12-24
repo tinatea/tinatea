@@ -1,0 +1,52 @@
+---
+import type { SiteCopy } from '../i18n/types';
+import '../styles/global.css';
+
+interface Props {
+  copy: SiteCopy;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const { copy, title = copy.title, description = copy.description, canonicalPath = copy.path } = Astro.props;
+const site = Astro.site ?? new URL('https://example.com');
+const canonical = new URL(canonicalPath, site).href;
+const zhUrl = new URL('/', site).href;
+const jaUrl = new URL('/ja/', site).href;
+const ogImage = new URL(copy.ogImage, site).href;
+const isJa = copy.locale === 'ja';
+---
+
+<!doctype html>
+<html lang={copy.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hant" href={zhUrl} />
+    <link rel="alternate" hreflang="ja" href={jaUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={copy.ogLocale} />
+    <meta property="og:locale:alternate" content={isJa ? 'zh_TW' : 'ja_JP'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{copy.skip}</a>
+    <slot />
+  </body>
+</html>

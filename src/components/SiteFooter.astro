@@ -1,0 +1,38 @@
+---
+import type { SiteCopy } from '../i18n/types';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p>{copy.footer.copyright}</p>
+    <div class="egg">
+      <button
+        class="egg__btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="egg-note"
+        aria-label={copy.footer.eggLabel}
+        data-egg-toggle></button>
+      <p class="egg__note" id="egg-note" hidden data-egg-note>{copy.footer.eggMessage}</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-egg-toggle]');
+  const note = document.querySelector<HTMLElement>('[data-egg-note]');
+
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    if (!note) return;
+    note.hidden = open;
+    note.classList.toggle('is-open', !open);
+  });
+</script>

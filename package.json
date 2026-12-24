@@ -1,0 +1,27 @@
+{
+  "name": "bilingual-studio-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Traditional Chinese / Japanese bilingual freelance studio business-card site",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro telemetry disable >/dev/null 2>&1; astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "generate:og": "node scripts/generate-og.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/noto-sans-jp": "^5.3.2",
+    "@fontsource/noto-sans-tc": "^5.3.2",
+    "@fontsource/noto-serif-jp": "^5.3.2",
+    "@fontsource/noto-serif-tc": "^5.3.2",
+    "playwright": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
+}

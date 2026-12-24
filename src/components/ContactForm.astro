@@ -1,0 +1,333 @@
+---
+import type { SiteCopy } from '../i18n/types';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const isJa = copy.locale === 'ja';
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<form
+  class="form"
+  id="contact-form"
+  novalidate
+  data-lang={copy.locale}
+  data-preview-title={copy.contact.previewTitle}
+  data-preview-body={copy.contact.previewBody}
+  data-success-title={copy.contact.successTitle}
+  data-success-body={copy.contact.successBody}
+  data-auto-reply-heading={copy.contact.autoReplyHeading}
+  data-send-error={copy.contact.sendError}
+  data-sending={copy.contact.sending}
+  data-submit-label={copy.contact.submit}
+  data-error-name={copy.contact.errors.name}
+  data-error-furigana={copy.contact.errors.furigana}
+  data-error-furigana-katakana={copy.contact.errors.furiganaKatakana}
+  data-error-email={copy.contact.errors.email}
+  data-error-email-invalid={copy.contact.errors.emailInvalid}
+  data-error-inquiry={copy.contact.errors.inquiry}
+  data-error-message={copy.contact.errors.message}
+>
+  <div class="hp" aria-hidden="true">
+    <label>
+      Company website
+      <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  <div class="field">
+    <label for="name">
+      {copy.contact.nameLabel}
+      <span class="req">{copy.contact.required}</span>
+    </label>
+    <input id="name" name="name" type="text" autocomplete="name" required />
+    <p class="field-error" data-error-for="name" hidden></p>
+  </div>
+
+  {
+    isJa && (
+      <div class="field">
+        <label for="furigana">
+          {copy.contact.furiganaLabel}
+          <span class="req">{copy.contact.required}</span>
+        </label>
+        <input
+          id="furigana"
+          name="furigana"
+          type="text"
+          required
+          inputmode="text"
+          autocomplete="off"
+          aria-describedby="furigana-hint"
+        />
+        <p class="field-hint" id="furigana-hint">
+          {copy.contact.furiganaHint}
+        </p>
+        <p class="field-error" data-error-for="furigana" hidden></p>
+      </div>
+    )
+  }
+
+  <div class="field">
+    <label for="company">
+      {copy.contact.companyLabel}
+      <span class="req">{copy.contact.optional}</span>
+    </label>
+    <input id="company" name="company" type="text" autocomplete="organization" />
+  </div>
+
+  <div class="field">
+    <label for="email">
+      {copy.contact.emailLabel}
+      <span class="req">{copy.contact.required}</span>
+    </label>
+    <input id="email" name="email" type="email" autocomplete="email" required />
+    <p class="field-error" data-error-for="email" hidden></p>
+  </div>
+
+  <fieldset class="field">
+    <legend>
+      {copy.contact.inquiryLabel}
+      <span class="req">{copy.contact.required}</span>
+    </legend>
+    <div class="choice-list">
+      {
+        copy.contact.inquiryOptions.map((option) => (
+          <label class="choice">
+            <input type="radio" name="inquiry" value={option.value} data-label={option.label} required />
+            <span>{option.label}</span>
+          </label>
+        ))
+      }
+    </div>
+    <p class="field-error" data-error-for="inquiry" hidden></p>
+  </fieldset>
+
+  <div class="field">
+    <label for="message">
+      {copy.contact.messageLabel}
+      <span class="req">{copy.contact.required}</span>
+    </label>
+    <textarea id="message" name="message" required></textarea>
+    <p class="field-error" data-error-for="message" hidden></p>
+  </div>
+
+  {
+    turnstileSiteKey && (
+      <div class="field" data-turnstile>
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+      </div>
+    )
+  }
+  <input type="hidden" name="cf-turnstile-response" value="" />
+  <input type="hidden" name="lang" value={copy.locale} />
+
+  <div>
+    <button class="btn" type="submit">{copy.contact.submit}</button>
+  </div>
+</form>
+
+<div class="form-status" id="form-status" role="status" aria-live="polite">
+  <h3 data-status-title></h3>
+  <p data-status-body></p>
+  <div class="auto-reply" data-auto-reply hidden>
+    <p class="kicker" data-auto-reply-heading></p>
+    <p class="muted" data-auto-reply-subject></p>
+    <pre data-auto-reply-body></pre>
+  </div>
+</div>
+
+{
+  turnstileSiteKey && (
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )
+}
+
+<script>
+  import { buildAutoReply } from '../lib/autoreply';
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const statusBox = document.querySelector<HTMLElement>('#form-status');
+
+  const katakanaPattern = /^[\u30A0-\u30FF\u3000 ]+$/;
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function setError(name: string, message: string) {
+    const field = form?.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+    if (!field) return;
+    field.hidden = !message;
+    field.textContent = message;
+  }
+
+  function clearErrors() {
+    form?.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+      el.hidden = true;
+      el.textContent = '';
+    });
+  }
+
+  function showStatus(options: {
+    title: string;
+    body: string;
+    autoReply?: { subject: string; body: string };
+    heading?: string;
+  }) {
+    if (!statusBox) return;
+    statusBox.classList.add('is-visible');
+    const title = statusBox.querySelector('[data-status-title]');
+    const body = statusBox.querySelector('[data-status-body]');
+    const reply = statusBox.querySelector<HTMLElement>('[data-auto-reply]');
+    if (title) title.textContent = options.title;
+    if (body) body.textContent = options.body;
+    if (reply) {
+      if (options.autoReply) {
+        reply.hidden = false;
+        const heading = reply.querySelector('[data-auto-reply-heading]');
+        const subject = reply.querySelector('[data-auto-reply-subject]');
+        const replyBody = reply.querySelector('[data-auto-reply-body]');
+        if (heading) heading.textContent = options.heading ?? '';
+        if (subject) subject.textContent = options.autoReply.subject;
+        if (replyBody) replyBody.textContent = options.autoReply.body;
+      } else {
+        reply.hidden = true;
+      }
+    }
+    statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function collect() {
+    if (!form) return null;
+    const data = new FormData(form);
+    const inquiryInput = form.querySelector<HTMLInputElement>('input[name="inquiry"]:checked');
+    return {
+      lang: (form.dataset.lang === 'ja' ? 'ja' : 'zh-Hant') as 'zh-Hant' | 'ja',
+      name: String(data.get('name') ?? '').trim(),
+      furigana: String(data.get('furigana') ?? '').trim(),
+      company: String(data.get('company') ?? '').trim(),
+      email: String(data.get('email') ?? '').trim(),
+      inquiry: String(data.get('inquiry') ?? '').trim(),
+      inquiryLabel: inquiryInput?.dataset.label ?? '',
+      message: String(data.get('message') ?? '').trim(),
+      website: String(data.get('website') ?? '').trim(),
+      turnstile: String(data.get('cf-turnstile-response') ?? '').trim(),
+    };
+  }
+
+  function validate(payload: NonNullable<ReturnType<typeof collect>>) {
+    if (!form) return false;
+    clearErrors();
+    let ok = true;
+    if (!payload.name) {
+      setError('name', form.dataset.errorName ?? '');
+      ok = false;
+    }
+    if (payload.lang === 'ja') {
+      if (!payload.furigana) {
+        setError('furigana', form.dataset.errorFurigana ?? '');
+        ok = false;
+      } else if (!katakanaPattern.test(payload.furigana)) {
+        setError('furigana', form.dataset.errorFuriganaKatakana ?? '');
+        ok = false;
+      }
+    }
+    if (!payload.email) {
+      setError('email', form.dataset.errorEmail ?? '');
+      ok = false;
+    } else if (!emailPattern.test(payload.email)) {
+      setError('email', form.dataset.errorEmailInvalid ?? '');
+      ok = false;
+    }
+    if (!payload.inquiry) {
+      setError('inquiry', form.dataset.errorInquiry ?? '');
+      ok = false;
+    }
+    if (!payload.message) {
+      setError('message', form.dataset.errorMessage ?? '');
+      ok = false;
+    }
+    return ok;
+  }
+
+  function preview(payload: NonNullable<ReturnType<typeof collect>>) {
+    if (!form) return;
+    const autoReply = buildAutoReply({
+      lang: payload.lang,
+      name: payload.name,
+      inquiryType: payload.inquiryLabel,
+      message: payload.message,
+    });
+    showStatus({
+      title: form.dataset.previewTitle ?? '',
+      body: form.dataset.previewBody ?? '',
+      heading: form.dataset.autoReplyHeading ?? '',
+      autoReply,
+    });
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const payload = collect();
+    if (!payload || !form) return;
+    if (payload.website) {
+      preview(payload);
+      return;
+    }
+    if (!validate(payload)) return;
+
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = form.dataset.sending ?? submit.textContent;
+    }
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.status === 404 || response.status === 405 || response.status === 501) {
+        preview(payload);
+        return;
+      }
+
+      const result = (await response.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            preview?: boolean;
+            autoReply?: { subject: string; body: string };
+            error?: string;
+          }
+        | null;
+
+      if (!response.ok) {
+        showStatus({
+          title: form.dataset.sendError ?? '',
+          body: result?.error ?? form.dataset.sendError ?? '',
+        });
+        return;
+      }
+
+      if (result?.preview) {
+        preview(payload);
+        return;
+      }
+
+      showStatus({
+        title: form.dataset.successTitle ?? '',
+        body: form.dataset.successBody ?? '',
+      });
+    } catch {
+      preview(payload);
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = form.dataset.submitLabel ?? submit.textContent;
+      }
+    }
+  });
+</script>
